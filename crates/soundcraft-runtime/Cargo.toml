@@ -1,0 +1,18 @@
+[package]
+name = "octos-soundcraft"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Pure-Rust headless SoundCraft DAW runtime embedded in octos-media"
+
+[dependencies]
+eyre = "0.6"
+serde_json = "1"
+soundcraft-automation = { git = "https://github.com/storytold/soundcraft", rev = "2a0a21ab6e05ebe07a2b19d04e8a44ace180a863" }
+soundcraft-engine = { git = "https://github.com/storytold/soundcraft", rev = "2a0a21ab6e05ebe07a2b19d04e8a44ace180a863" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"

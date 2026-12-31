@@ -1,0 +1,19 @@
+[package]
+name = "octos-effectcraft"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Pure-Rust headless EffectCraft motion-graphics runtime embedded in octos-media"
+
+[dependencies]
+effectcraft-automation = { git = "https://github.com/storytold/effectcraft", rev = "41106262d75a0416f2e6bf326739881718d9fbc4" }
+effectcraft-engine = { git = "https://github.com/storytold/effectcraft", rev = "41106262d75a0416f2e6bf326739881718d9fbc4" }
+effectcraft-host = { git = "https://github.com/storytold/effectcraft", rev = "41106262d75a0416f2e6bf326739881718d9fbc4" }
+eyre = "0.6"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"

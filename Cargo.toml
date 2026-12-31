@@ -1,0 +1,61 @@
+[workspace]
+resolver = "3"
+members = [
+    ".",
+    "crates/filmcraft-runtime",
+    "crates/soundcraft-runtime",
+    "crates/effectcraft-runtime",
+]
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.soundcraft-dsp]
+opt-level = 1
+
+[profile.dev.package.soundcraft-mix]
+opt-level = 1
+
+[profile.dev.package.symphonia-bundle-flac]
+overflow-checks = false
+
+[profile.release]
+strip = "symbols"
+
+[package]
+name = "octos-media"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+description = "Standalone pure-Rust StoryTold Media CLI and MCP server for Octos (FilmCraft Video NLE, SoundCraft Audio DAW, EffectCraft Motion Graphics)"
+repository = "https://github.com/octos-org/octos-media"
+
+[[bin]]
+name = "octos-media"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+clap = { version = "4", features = ["derive", "env"] }
+eyre = "0.6"
+octos-effectcraft = { path = "crates/effectcraft-runtime" }
+octos-filmcraft = { path = "crates/filmcraft-runtime" }
+octos-soundcraft = { path = "crates/soundcraft-runtime" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[patch.crates-io]
+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "cdc0c31a0585ae0f2d9fe5b9409499134720c44f" }
+hayro-jbig2 = { git = "https://github.com/storytold/craft-libs", rev = "cdc0c31a0585ae0f2d9fe5b9409499134720c44f" }
+linesweeper = { git = "https://github.com/storytold/craft-libs", rev = "cdc0c31a0585ae0f2d9fe5b9409499134720c44f" }

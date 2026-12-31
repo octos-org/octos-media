@@ -145,13 +145,24 @@ impl FilmcraftRuntime {
         let Value::Object(mut map) = params else {
             return Ok(params);
         };
-        let is_write = id.starts_with("export.")
-            || id.contains("save")
-            || id.contains("Save")
-            || id.contains("export")
-            || id.contains("Export");
+        let lower = id.to_ascii_lowercase();
+        let is_write = lower.starts_with("export.")
+            || lower.contains("save")
+            || lower.contains("export")
+            || lower.contains("write")
+            || lower.contains("render");
 
-        for key in ["path", "output", "outputPath", "file", "filePath", "dest"] {
+        if matches!(id, "file.exportMedia" | "export.quick") && !map.contains_key("wait") {
+            map.insert("wait".into(), json!(true));
+        }
+
+        for key in ["output", "outputPath", "output_path", "dest", "savePath"] {
+            if let Some(raw) = map.get(key).and_then(Value::as_str).map(str::to_string) {
+                let resolved = self.resolve_confined_write(&raw)?;
+                map.insert(key.into(), json!(resolved.to_string_lossy()));
+            }
+        }
+        for key in ["path", "file", "filePath", "folder", "dir"] {
             if let Some(raw) = map.get(key).and_then(Value::as_str).map(str::to_string) {
                 let resolved = if is_write {
                     self.resolve_confined_write(&raw)?

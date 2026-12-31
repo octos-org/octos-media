@@ -138,12 +138,19 @@ impl EffectcraftRuntime {
         let Value::Object(mut map) = params else {
             return Ok(params);
         };
-        let is_write = id.contains("save")
-            || id.contains("Save")
-            || id.contains("export")
-            || id.contains("Export")
-            || id.starts_with("renderQueue.");
-        for key in ["path", "output", "outputPath", "file", "filePath"] {
+        let lower = id.to_ascii_lowercase();
+        let is_write = lower.contains("save")
+            || lower.contains("export")
+            || lower.contains("write")
+            || lower.contains("render")
+            || lower.starts_with("renderqueue.");
+        for key in ["output", "outputPath", "output_path", "dest", "savePath"] {
+            if let Some(raw) = map.get(key).and_then(Value::as_str).map(str::to_string) {
+                let resolved = self.resolve_confined_write(&raw)?;
+                map.insert(key.into(), json!(resolved.to_string_lossy()));
+            }
+        }
+        for key in ["path", "file", "filePath", "folder", "dir"] {
             if let Some(raw) = map.get(key).and_then(Value::as_str).map(str::to_string) {
                 let resolved = if is_write {
                     self.resolve_confined_write(&raw)?
@@ -152,6 +159,17 @@ impl EffectcraftRuntime {
                 };
                 map.insert(key.into(), json!(resolved.to_string_lossy()));
             }
+        }
+        if let Some(Value::Array(paths)) = map.get("paths").cloned() {
+            let mut resolved_paths = Vec::with_capacity(paths.len());
+            for item in paths {
+                let Some(raw) = item.as_str() else {
+                    bail!("`paths` entries must be strings");
+                };
+                let resolved = self.resolve_confined_read(raw)?;
+                resolved_paths.push(json!(resolved.to_string_lossy()));
+            }
+            map.insert("paths".into(), Value::Array(resolved_paths));
         }
         Ok(Value::Object(map))
     }

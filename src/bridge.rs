@@ -12,7 +12,7 @@ const WORKER_STACK_BYTES: usize = 16 * 1024 * 1024;
 pub fn filmcraft_tool_definition() -> Value {
     json!({
         "name": "filmcraft_tool",
-        "description": "Pure-Rust FilmCraft nonlinear video editor (zero ffmpeg). Discover commands, inspect projects/sequences, import clips/audio/stills, cut/trim/caption/grade/compose timelines, render preview frames inline, and export MP4/MOV/MKV/WAV.",
+        "description": "Pure-Rust FilmCraft nonlinear video editor (zero ffmpeg). Each `action: \"run\"` executes in a fresh stateless session: pass `import` / `open`, chain `file.newSequence`, `timeline.place`, `graphics.newText`, `file.exportMedia` (waits synchronously by default), `file.exportFrame`, and `render_frames` in ONE call.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -61,7 +61,7 @@ pub fn filmcraft_tool_definition() -> Value {
 pub fn soundcraft_tool_definition() -> Value {
     json!({
         "name": "soundcraft_tool",
-        "description": "Pure-Rust SoundCraft digital audio workstation (DAW, zero ffmpeg/sox). Mix multi-track podcasts and music, add BGM/ducking/EQ/compression/fades, normalize loudness, and bounce/export WAV/FLAC/OGG/MP3.",
+        "description": "Pure-Rust SoundCraft digital audio workstation (DAW, zero ffmpeg/sox). Each `action: \"run\"` executes in a fresh stateless session: chain `track.new`, `file.import_audio`, `midi.new_clip` / `midi.note_add`, `audiosuite.process`, and `file.bounce_mix` in ONE call.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -97,7 +97,7 @@ pub fn soundcraft_tool_definition() -> Value {
 pub fn effectcraft_tool_definition() -> Value {
     json!({
         "name": "effectcraft_tool",
-        "description": "Pure-Rust EffectCraft motion-graphics and compositing engine. Build keyframed compositions, animated typography/charts, expressions, export Lottie JSON / MP4 / PNG sequences, and render preview frames inline.",
+        "description": "Pure-Rust EffectCraft motion-graphics and compositing engine. Each `action: \"run\"` executes in a fresh stateless session: chain `comp.new`, `layer.newSolid` / `layer.newShape` / `layer.newText`, `prop.addKey`, `file.exportLottie` / `renderQueue.*`, and `render_frames` in ONE call.",
         "inputSchema": {
             "type": "object",
             "properties": {

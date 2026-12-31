@@ -5,15 +5,26 @@ description: Pure-Rust FilmCraft nonlinear video editor (zero ffmpeg) for multi-
 
 # FilmCraft Video Editing Skill
 
-Use `mcp__media__filmcraft_tool` (provided by `octos-media`) for video editing, clip stitching, subtitles/captions, BGM/voice tracks, color grading, and MP4/MOV/MKV mastering—especially when turning Video Studio generated clips into finished multi-shot videos.
+Use `mcp__media__filmcraft_tool` (provided by `octos-media`) for video editing, clip stitching, subtitles/captions, BGM/voice tracks, graphics overlays, and pure-Rust MP4/MOV/MKV mastering.
 
-## Core Workflow
+## Important Rules
+- **Stateless per `run`**: Every `action: "run"` runs in a fresh FilmCraft session. Chain `import`, `file.newSequence`, `timeline.place`, `graphics.newText`, `file.exportMedia` (automatically waits until finished), `file.exportFrame`, and `render_frames` in **ONE `steps` array** (or pass `"open": "edit/project.filmcraft"`).
 
-1. **Discover exact commands**:
-   - `{ "action": "commands", "filter": "export" }` or `"filter": "caption"` / `"filter": "sequence"` / `"filter": "timeline"`.
-   - `{ "action": "describe", "command": "file.newSequence" }` to inspect exact parameters.
-2. **Import & assemble in one `run` call**:
-   - Pass `"import": ["clips/shot1.mp4", "clips/shot2.mp4", "audio/bgm.wav"]`, ordered `"steps"`, `"save": "edit/project.filmcraft"`, and `"render_frames": [0.5, 3.0]` so preview PNGs are returned inline for visual QA before final export.
-3. **Inspect & render frames**:
-   - `{ "action": "inspect", "open": "edit/project.filmcraft" }`
-   - `{ "action": "render_frame", "open": "edit/project.filmcraft", "seconds": 2.5, "output": "edit/preview.png" }`
+## One-Shot Recipe (New 1080p Sequence -> Graphics/Clips -> Export MP4 & Preview PNG)
+
+```json
+{
+  "action": "run",
+  "import": ["demo/launch-cover.png"],
+  "steps": [
+    { "id": "file.newSequence", "params": { "name": "Promo", "width": 1920, "height": 1080, "fps": 30 } },
+    { "id": "graphics.newShape", "params": { "shape": "rectangle", "size": [1920, 1080], "position": [960, 540] } },
+    { "id": "graphics.newText", "params": { "text": "OctoSpace Studio", "position": [960, 540] } },
+    { "id": "file.exportFrame", "params": { "path": "out/promo-frame.png", "format": "png" } },
+    { "id": "file.exportMedia", "params": { "path": "out/promo.mp4", "format": "h264", "wait": true } }
+  ],
+  "render_frames": [0.5],
+  "save": "out/promo.filmcraft"
+}
+```
+Use `{ "action": "commands", "filter": "timeline." }` or `"filter": "transition"` only when you need additional commands.

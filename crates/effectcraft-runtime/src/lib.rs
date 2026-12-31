@@ -184,11 +184,8 @@ impl EffectcraftRuntime {
         {
             let resolved = self.resolve_confined_read(open_raw)?;
             backend
-                .exec(
-                    "project.open",
-                    json!({ "path": resolved.to_string_lossy() }),
-                )
-                .map_err(|e| eyre!("project.open `{open_raw}` failed: {e}"))?;
+                .exec("file.open", json!({ "path": resolved.to_string_lossy() }))
+                .map_err(|e| eyre!("file.open `{open_raw}` failed: {e}"))?;
         }
         Ok(backend)
     }
@@ -366,11 +363,8 @@ impl EffectcraftRuntime {
         if let Some(save_raw) = request.get("save").and_then(Value::as_str) {
             let resolved = self.resolve_confined_write(save_raw)?;
             backend
-                .exec(
-                    "project.save",
-                    json!({ "path": resolved.to_string_lossy() }),
-                )
-                .map_err(|e| eyre!("project.save `{save_raw}` failed: {e}"))?;
+                .exec("file.saveAs", json!({ "path": resolved.to_string_lossy() }))
+                .map_err(|e| eyre!("file.saveAs `{save_raw}` failed: {e}"))?;
             saved = Some(save_raw.to_string());
         }
 
@@ -443,11 +437,25 @@ mod tests {
                         "params": { "name": "Intro", "width": 640, "height": 360, "duration": 3.0, "frameRate": 30.0 }
                     }
                 ],
+                "save": "out/intro.ecraft",
                 "render_frames": [0.0]
             }))
             .expect("run comp");
         assert_eq!(run.result["tool_success"], true);
+        assert!(dir.path().join("out/intro.ecraft").exists());
         assert_eq!(run.model_media.len(), 1);
         assert!(run.model_media[0].bytes.starts_with(b"\x89PNG\r\n\x1a\n"));
+
+        // Verify `open` + `render_frame` round-trip via `file.open`.
+        let frame = rt
+            .execute(&json!({
+                "action": "render_frame",
+                "open": "out/intro.ecraft",
+                "time": 0.5,
+                "output": "out/frame.png"
+            }))
+            .expect("render_frame reopened project");
+        assert_eq!(frame.result["tool_success"], true);
+        assert!(dir.path().join("out/frame.png").exists());
     }
 }

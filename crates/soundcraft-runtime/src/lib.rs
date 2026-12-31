@@ -176,8 +176,8 @@ impl SoundcraftRuntime {
                 .call(
                     "engine.execute",
                     json!({
-                        "command": "file.open",
-                        "params": { "path": resolved.to_string_lossy() }
+                        "command": "session.open",
+                        "params": { "path": resolved.to_string_lossy(), "replace": true }
                     }),
                 )
                 .map_err(|e| eyre!("failed to open `{open_raw}`: {e}"))?;
@@ -330,11 +330,11 @@ impl SoundcraftRuntime {
                 .call(
                     "engine.execute",
                     json!({
-                        "command": "file.saveAs",
-                        "params": { "path": resolved.to_string_lossy() }
+                        "command": "session.save_as",
+                        "params": { "path": resolved.to_string_lossy(), "replace": true }
                     }),
                 )
-                .map_err(|e| eyre!("file.saveAs `{save_raw}` failed: {e}"))?;
+                .map_err(|e| eyre!("session.save_as `{save_raw}` failed: {e}"))?;
             saved = Some(save_raw.to_string());
         }
 
@@ -376,5 +376,22 @@ mod tests {
             .expect("inspect");
         assert_eq!(insp.result["tool_success"], true);
         assert!(insp.result["inspect"].is_object());
+
+        let saved = rt
+            .execute(&json!({
+                "action": "run",
+                "steps": [
+                    { "id": "track.new", "params": { "count": 1, "kind": "audio", "format": "stereo", "name": "Voice" } }
+                ],
+                "save": "out/mix.scraft"
+            }))
+            .expect("save session");
+        assert_eq!(saved.result["tool_success"], true);
+        assert!(dir.path().join("out/mix.scraft").exists());
+
+        let reopened = rt
+            .execute(&json!({ "action": "inspect", "open": "out/mix.scraft" }))
+            .expect("reopen session");
+        assert_eq!(reopened.result["tool_success"], true);
     }
 }

@@ -17,6 +17,7 @@ Use `mcp__media__effectcraft_tool` (provided by `octos-media`) to build keyframe
   "action": "run",
   "steps": [
     { "id": "comp.new", "params": { "name": "Intro", "width": 1920, "height": 1080, "frameRate": 30, "duration": 3.0, "background": "#0B1220" } },
+    { "id": "layer.newSolid", "params": { "name": "BG", "color": "#0B1220", "width": 1920, "height": 1080 } },
     { "id": "layer.newShape", "params": { "kind": "ellipse", "name": "Pulse", "size": [320, 320], "fill": "#22D3EE" } },
     { "id": "prop.addKey", "params": { "prop": "scale", "time": 0.0, "value": [20, 20] } },
     { "id": "prop.addKey", "params": { "prop": "scale", "time": 1.2, "value": [100, 100] } },

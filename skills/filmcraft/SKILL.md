@@ -27,4 +27,4 @@ Use `mcp__media__filmcraft_tool` (provided by `octos-media`) for video editing, 
   "save": "out/promo.filmcraft"
 }
 ```
-Use `{ "action": "commands", "filter": "timeline." }` or `"filter": "transition"` only when you need additional commands.
+To capture a preview frame composited over an opaque black background (matching MP4 output), prefer `{ "action": "render_frame", "open": "out/promo.filmcraft", "seconds": 0.5, "output": "out/promo-frame.png" }` (`file.exportFrame` writes straight alpha PNG). Use `{ "action": "commands", "filter": "timeline." }` or `"filter": "transition"` only when you need additional commands.
